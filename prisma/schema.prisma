@@ -1,0 +1,121 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Board {
+  id        String   @id @default(cuid())
+  name      String   @default("Untitled Board")
+  thumbnail String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  nodes     Node[]
+  edges     Edge[]
+}
+
+model Node {
+  id       String @id
+  boardId  String
+  board    Board  @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  type     String
+  label    String @default("")
+  content  String @default("")
+  mediaUrl String?
+  posX     Float  @default(0)
+  posY     Float  @default(0)
+  width    Float?
+  height   Float?
+  source   String @default("manual")
+  status   String @default("idle")
+  meta     String @default("{}")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  outEdges Edge[] @relation("SourceNode")
+  inEdges  Edge[] @relation("TargetNode")
+}
+
+model Edge {
+  id       String @id
+  boardId  String
+  board    Board  @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  sourceId String
+  targetId String
+  edgeType String @default("reference")
+  label    String?
+  source   Node   @relation("SourceNode", fields: [sourceId], references: [id], onDelete: Cascade)
+  target   Node   @relation("TargetNode", fields: [targetId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+
+// ── Provider config ───────────────────────────────
+model AiProvider {
+  id        String @id
+  enabled   Boolean @default(true)
+  baseUrl   String @default("")
+  apiKey    String @default("")
+  model     String @default("")
+  apiMode   String @default("chat")
+  extraJson String @default("{}")
+  updatedAt DateTime @updatedAt
+}
+
+// ── Generation task (enhanced) ────────────────────
+model GenerationTask {
+  id           String   @id @default(cuid())
+  boardId      String
+  nodeId       String
+  prompt       String
+  provider     String   @default("mock")
+  providerType String   @default("image")
+  status       String   @default("pending")
+  resultUrl    String?
+  error        String?
+  meta         String   @default("{}")
+
+  costCents    Int      @default(0)
+  durationMs   Int      @default(0)
+  retryCount   Int      @default(0)
+  maxRetries   Int      @default(2)
+  timeoutMs    Int      @default(60000)
+
+  inputTokens  Int      @default(0)
+  outputTokens Int      @default(0)
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+// ── Prompt templates for AI comic drama ──────────
+model PromptTemplate {
+  id             String   @id @default(cuid())
+  name           String
+  category       String   @default("general")
+  description    String   @default("")
+  systemPrompt   String   @default("")
+  promptTemplate String   @default("")
+  negativePrompt String   @default("")
+  stylePrefix    String   @default("")
+  enabled        Boolean  @default(true)
+  isBuiltIn      Boolean  @default(false)
+  sortOrder      Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+// ── Usage quota (reserved) ────────────────────────
+model UsageQuota {
+  id            String @id @default("default")
+  dailyLimit    Int    @default(100)
+  dailyUsed     Int    @default(0)
+  monthlyLimit  Int    @default(2000)
+  monthlyUsed   Int    @default(0)
+  totalSpent    Int    @default(0)
+  lastResetDay  String @default("")
+  lastResetMonth String @default("")
+  updatedAt     DateTime @updatedAt
+}

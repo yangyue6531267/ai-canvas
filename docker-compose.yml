@@ -1,0 +1,22 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      NODE_ENV: production
+      PORT: 17810
+      DATABASE_URL: file:/app/prisma/dev.db
+      AI_CANVAS_RUNNING_IN_DOCKER: "true"
+      AI_CANVAS_DOCKER_HOST_ALIAS: host.docker.internal
+      AI_CANVAS_TEXT_API_KEY: ${AI_CANVAS_TEXT_API_KEY:-}
+      AI_CANVAS_IMAGE_API_KEY: ${AI_CANVAS_IMAGE_API_KEY:-}
+      AI_CANVAS_VIDEO_API_KEY: ${AI_CANVAS_VIDEO_API_KEY:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "17810:17810"
+    restart: unless-stopped
+    volumes:
+      - ./prisma:/app/prisma
+      - ./public/uploads:/app/public/uploads
