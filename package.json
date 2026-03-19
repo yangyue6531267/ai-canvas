@@ -1,7 +1,30 @@
 {
   "name": "ai-canvas",
   "version": "0.1.0",
+  "description": "AI Canvas is a visual AI creative workflow canvas for novel-to-storyboard planning, AI image generation, and AI video generation.",
   "private": true,
+  "keywords": [
+    "ai-canvas",
+    "storyboard",
+    "novel-to-storyboard",
+    "ai-image",
+    "ai-video",
+    "react-flow",
+    "nextjs",
+    "prisma",
+    "工作流画布",
+    "小说转分镜",
+    "文生图",
+    "图生视频"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yangyue6531267/ai-canvas.git"
+  },
+  "homepage": "https://github.com/yangyue6531267/ai-canvas",
+  "bugs": {
+    "url": "https://github.com/yangyue6531267/ai-canvas/issues"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
